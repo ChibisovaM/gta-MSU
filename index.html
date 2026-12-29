@@ -33,7 +33,7 @@ html,body{overscroll-behavior:none;margin:0;height:100%;background:#0d1020;overf
 #ACT{left:45%;bottom:12.5%;width:25%;height:8.4%;aspect-ratio:auto;padding:0 .8vh;box-sizing:border-box;text-align:center;line-height:1.15;font-size:1.7vh;white-space:normal;overflow:hidden}
 #H{left:auto;right:2.5%;bottom:21.5%;width:12%}
 #L,#R,#B,#D{bottom:5%}#U{bottom:14.5%}#EXI,#ACT{bottom:14.5%}#H{bottom:23.5%}#mm{bottom:15%}#gears{bottom:5%}#note{bottom:32%}
-#ACT{left:25.5%;bottom:14.5%;width:22%;height:8.4%}#EXI{left:52.5%;bottom:14.5%;width:22%;height:8.4%;aspect-ratio:auto;font-size:1.6vh}
+#ACT{left:52.5%;bottom:14.5%;width:22%;height:8.4%}#EXI{left:25.5%;bottom:14.5%;width:22%;height:8.4%;aspect-ratio:auto;font-size:1.6vh}
 </style></head><body>
 <div id="wrap"><canvas id="c" width="180" height="320"></canvas>
 <div id="hud"><div id="by">by @ChibisovaM</div><div id="clock"></div><div id="place"></div>
@@ -450,7 +450,7 @@ function step(dt){
   if(e.t=='car'&&e.parked&&!e.free){collideCar(e)}else if(e.t=='car'&&e.fixed){collideCar(e)}else if(e.t=='car'&&e.free){moveFree(e,dt);collideCar(e)}else if(e.t=='car'){let tgt=e.sp;const ax=px-e.x,ay=py-e.y,al=ax*e.hx+ay*e.hy,lt=Math.abs(-ax*e.hy+ay*e.hx);const blk=al>0&&al<2&&lt<.55;if(blk)tgt=0;if(blk&&mode!='foot'||blk&&Math.abs(v)<.3){e.hk=(e.hk||0)+dt;if(e.hk>1.1){carHonk(e);e.hk=-4}}else if((e.hk||0)>0)e.hk=0;else if(e.hk<0)e.hk+=dt;
    for(const o of ents){if(o===e||o.t!='car'||o.r!==e.r||o.dir!=e.dir)continue;const ds=(o.s-e.s)*e.dir;if(ds>0&&ds<1.6){tgt=0;break}}
    let dg=0;if(hornOn){const dxp=e.x-px,dyp=e.y-py,al2=dxp*Math.cos(a)+dyp*Math.sin(a),lt2=Math.abs(-dxp*Math.sin(a)+dyp*Math.cos(a));if(al2>-2&&al2<26&&lt2<4){dg=1;if(tgt>0)tgt*=1.3}}
-   if(POLICEL.length&&!e.gai){for(const L of POLICEL){const dxl=e.x-L.x,dyl=e.y-L.y;if(Math.abs(dxl)>22||Math.abs(dyl)>22)continue;const al3=dxl*Math.cos(L.ang)+dyl*Math.sin(L.ang),lt3=Math.abs(-dxl*Math.sin(L.ang)+dyl*Math.cos(L.ang));if(al3>-3&&al3<18&&lt3<4.2){dg=1;tgt=0;break}}}
+   if(e.pyield>0)e.pyield-=dt;else if(POLICEL.length&&!e.gai){const inJ=INTX.some(I=>Math.abs(I.X-e.x)<7&&Math.abs(I.Y-e.y)<7&&Math.hypot(I.X-e.x,I.Y-e.y)<I.A.hw+I.B.hw+2.2);if(!inJ)for(const L of POLICEL){const dxl=e.x-L.x,dyl=e.y-L.y;if(Math.abs(dxl)>22||Math.abs(dyl)>22)continue;const al3=dxl*Math.cos(L.ang)+dyl*Math.sin(L.ang),lt3=Math.abs(-dxl*Math.sin(L.ang)+dyl*Math.cos(L.ang));if(al3>-3&&al3<18&&lt3<4.2){dg=1;tgt=0;break}}}
    const dgd=(dg-(e.dg||0))*2.5;e.dg=(e.dg||0)+(dg-(e.dg||0))*Math.min(1,dt*2.5);
    if(e.r&&e.r.ints&&!e.gai){for(const it of e.r.ints){const ds=(it.s-e.s)*e.dir,stopD=it.hwO+3.1;if(ds>stopD-.5&&ds<stopD+7){const gs=tlGreen(it.g);if(gs==0||(gs==2&&ds>stopD+2.6))tgt=Math.min(tgt,Math.max(0,(ds-stopD)*.9))}}}
    if(CROSSERS.length&&!e.gai){for(const c of CROSSERS){if(c.st!='go')continue;const dxp=c.x-e.x,dyp=c.y-e.y,al=dxp*e.hx+dyp*e.hy;if(al>0&&al<4.8&&Math.abs(-dxp*e.hy+dyp*e.hx)<2.4)tgt=Math.min(tgt,Math.max(0,(al-1.3)*.7))}}
@@ -753,7 +753,7 @@ function drawPed(sx,gy,sc,d,e){if(e.sc&&!(e.fallT>0)){drawScooter3(e.x,e.y,e.ah!
  ctx.fillStyle=mix([20,20,26],d);rc(sx-w/2+sw,gy-h*.4,lw,h*.4);rc(sx+w/2-lw-sw,gy-h*.4,lw,h*.4);
  ctx.fillStyle=mix(e.col,d);rc(sx-w/2,gy-h*.85-b,w,h*.47);
  if(e.bp){ctx.fillStyle=mix(e.bpc||[70,80,110],d);rc(sx-w*.9,gy-h*.82-b,w*.42,h*.3)}if(e.cup){ctx.fillStyle=mix([238,232,222],d);rc(sx+w*.55,gy-h*.6-b,Math.max(1,w*.3),Math.max(1,h*.13));ctx.fillStyle=mix([120,76,44],d);rc(sx+w*.55,gy-h*.6-b,Math.max(1,w*.3),Math.max(1,h*.035))}if(e.sweep){const sw2=Math.sin(time*3+e.ph)*w*.35;ctx.fillStyle=mix([120,86,52],d);rc(sx+w*.7+sw2*.3,gy-h*.7,Math.max(1,w*.12),h*.68);ctx.fillStyle=mix([180,150,70],d);rc(sx+w*.45+sw2,gy-h*.08,w*.6,Math.max(1,h*.08))}
- if(e.react>0){const sw4=Math.sin(time*13+e.ph)*w*.35;ctx.fillStyle=mix([215,175,150],d);rc(sx+w*.5+sw4,gy-h*1.12-b,Math.max(1,w*.2),h*.32);ctx.fillStyle=mix(e.col,d);rc(sx+w*.42,gy-h*.9-b,Math.max(1,w*.2),h*.12);if(sc>7){ctx.fillStyle='#ff5a4a';rc(sx-1,gy-h*1.55,2,Math.max(2,h*.2));rc(sx-1,gy-h*1.25,2,2)}}
+ if(e.react>0){const sw4=Math.sin(time*13+e.ph)*w*.35;ctx.fillStyle=mix([215,175,150],d);rc(sx+w*.5+sw4,gy-h*1.12-b,Math.max(1,w*.2),h*.32);ctx.fillStyle=mix(e.col,d);rc(sx+w*.42,gy-h*.9-b,Math.max(1,w*.2),h*.12);}
  const hs=Math.max(1,h*.16);ctx.fillStyle=mix([215,175,150],d);rc(sx-hs/2,gy-h-b,hs,hs);ctx.fillStyle=mix([235,238,250],d);rc(sx-hs/2,gy-h-b,hs,hs*.35);
  if(e.phone&&sc>14)glow(sx+w*.5,gy-h*.6,sc*.05+1,[150,190,255],.8,d)}
 function drawRover(sx,gy,sc,d,e){const w=.34*sc,h=.24*sc;if(e&&e.rider&&!(e.fallT>0)){ctx.fillStyle=mix([20,20,28],d);rc(sx-w*.45,gy-h-sc*.06,Math.max(1,sc*.06),sc*.08);rc(sx+w*.3,gy-h-sc*.06,Math.max(1,sc*.06),sc*.08);ctx.fillStyle=mix([70,130,220],d);rc(sx-sc*.08,gy-h-sc*.34,sc*.16,sc*.3);ctx.fillStyle=mix([215,175,150],d);rc(sx-sc*.05,gy-h-sc*.46,Math.max(1,sc*.1),Math.max(1,sc*.1));ctx.fillStyle=mix([70,130,220],d);rc(sx-sc*.2,gy-h-sc*.3,sc*.12,Math.max(1,sc*.05));rc(sx+sc*.08,gy-h-sc*.3,sc*.12,Math.max(1,sc*.05))}
@@ -985,7 +985,7 @@ function routeTo(x0,y0,x1,y1,ign){if(!RGRAPH)RGRAPH=buildRoadGraph();const g=RGR
 function startEscort(){const pts=routeTo(px,py,POLICE_HQ[0],POLICE_HQ[1]);let L=0;for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
  ESC={pts,i:0,x:px,y:py,t:0,cam3:cam3,sirT:0};carCol=[236,238,245];carBus=false;setMode('car');cam3=true;applyCam();wanted=0;wantT=0;crimeP=0;crimeC=0;
  hint('Тебя задержали. Едем во двор корпуса Д');}
-function escortStep(dt){const E=ESC;E.t+=dt;if(!E.c)E.c={x:E.x,y:E.y,ang:a,v:0,pi:0,lat:0};const c=E.c;followPath(c,E.pts,dt,11.5,null);E.x=c.x;E.y=c.y;
+function escortStep(dt){const E=ESC;E.t+=dt;if(!E.c)E.c={x:E.x,y:E.y,ang:a,v:0,pi:0,lat:0};const c=E.c;followPath(c,E.pts,dt,11.5,null,true);E.x=c.x;E.y=c.y;
  px=c.x;py=c.y;a=c.ang;v=c.v;steer=0;gear=3;plat=0;vdA=a;
  E.sirT-=dt;if(E.sirT<=0&&AC&&master){E.sirT=.42;const T=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=((E.t/.42)|0)%2?980:760;g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(.03,T+.03);g.gain.linearRampToValueAtTime(0,T+.4);o.connect(g);g.connect(master);o.start(T);o.stop(T+.42)}
  const last=E.pts[E.pts.length-1];if((c.pi>=E.pts.length-2&&Math.hypot(last[0]-c.x,last[1]-c.y)<2.2)||E.t>120)finishEscort()}
@@ -995,23 +995,24 @@ function policeTake(e){e.dead=true;if(ESC)return;if(mode!='foot')doExit();startE
 function spawnGai(){const hq=POLICE_HQ,[x,y]=freeSpot(hq[0],hq[1]),a2=Math.atan2(py-y,px-x);ents.push({t:'car',gai:true,x,y,ang:a2,hx:Math.cos(a2),hy:Math.sin(a2),v:0,life:170,col:[236,238,245],r:null,dir:1,s:0,sp:0,stuck:0});hint('Полиция выехала из двора корпуса Д');setTimeout(()=>hint(''),2800);if(AC&&master)distHorn()}
 function spawnGaiOld(){for(let n=0;n<40;n++){const an=Math.random()*6.28,x=px+Math.cos(an)*55,y=py+Math.sin(an)*55;if(x>3&&y>3&&x<MW-3&&y<MH-3&&!hit(x,y)){const a2=Math.atan2(py-y,px-x);ents.push({t:'car',gai:true,x,y,ang:a2,hx:Math.cos(a2),hy:Math.sin(a2),v:0,life:130,col:[236,238,245],r:null,dir:1,s:0,sp:0});hint('Полиция на перехват!');setTimeout(()=>hint(''),2600);if(AC&&master)distHorn();return}}
  if(!dr.length)return;for(let n=0;n<60;n++){const r=dr[(Math.random()*dr.length)|0],s=Math.random()*r.L,p=polyPos(r,s),d=Math.hypot(p.x-px,p.y-py);if(d>40&&d<90&&!hit(p.x,p.y)){const an=Math.atan2(p.ty,p.tx);ents.push({t:'car',gai:true,x:p.x,y:p.y,ang:an,hx:Math.cos(an),hy:Math.sin(an),v:0,life:130,col:[236,238,245],r:null,dir:1,s:0,sp:0});hint('Полиция на перехват!');setTimeout(()=>hint(''),2600);if(AC&&master)distHorn();return}}}
-function followPath(c,path,dt,vmax,obsSelf){
+function followPath(c,path,dt,vmax,obsSelf,fast){
  {let adv=true;while(adv&&c.pi<path.length-1){const dn=Math.hypot(path[c.pi+1][0]-c.x,path[c.pi+1][1]-c.y),dc=Math.hypot(path[c.pi][0]-c.x,path[c.pi][1]-c.y);adv=dn<3.4||(c.pi==0?dc>1.8:dn<dc*.9);if(adv)c.pi++}}
  const LA=3.2+.3*c.v;let j=Math.min(path.length-1,c.pi+1);while(j<path.length-1&&Math.hypot(path[j][0]-c.x,path[j][1]-c.y)<LA)j++;
  const A0=path[Math.max(0,j-1)],T0=path[j];let sgx=T0[0]-A0[0],sgy=T0[1]-A0[1];const sl=Math.hypot(sgx,sgy)||1;sgx/=sl;sgy/=sl;
- const ca=Math.cos(c.ang),sa=Math.sin(c.ang);let blockV=99,dodge=0;
+ const ca=Math.cos(c.ang),sa=Math.sin(c.ang);let blockV=99,dodge=0,dmag=1.5;
  for(const o of ents){if(o===obsSelf||o.t!='car'||o.dead||o.gai)continue;const dx=o.x-c.x,dy=o.y-c.y;if(Math.abs(dx)>9||Math.abs(dy)>9)continue;const al=dx*ca+dy*sa,lt=-dx*sa+dy*ca;
-  if(al>0&&al<7&&Math.abs(lt)<(o.bus?1.5:1.15)){const stat=o.parked||o.fixed||o.free;if(stat){dodge=lt>0?-1:1;blockV=Math.min(blockV,al<2.6?1.5:5)}else blockV=Math.min(blockV,Math.max(.8,(o.v||0)*.7+(al-1.8)*1.2))}}
- c.lat+=((dodge*1.5)-c.lat)*Math.min(1,dt*2.4);
- const tx=T0[0]-sgy*c.lat,ty=T0[1]+sgx*c.lat,da=Math.atan2(ty-c.y,tx-c.x),diff=Math.atan2(Math.sin(da-c.ang),Math.cos(da-c.ang)),maxT=3.2*Math.min(1,.35+c.v/4);
+  if(al>0&&al<(fast?12:7)&&Math.abs(lt)<(o.bus?1.7:1.2)){const stat=o.parked||o.fixed||o.free;dodge=lt>0?-1:1;dmag=Math.max(dmag,o.bus?2.3:1.5);if(stat){if(!fast)blockV=Math.min(blockV,al<2.6?1.5:5)}else blockV=Math.min(blockV,Math.max(fast?3.5:.8,(o.v||0)*.7+(al-1.8)*(fast?1.8:1.2)))}}
+ if(Math.abs(c.lat)>.8&&blockV>.8)blockV=Math.max(blockV,fast?11:6);
+ c.lat+=((dodge*dmag)-c.lat)*Math.min(1,dt*(fast?4:2.4));
+ const tx=T0[0]-sgy*c.lat,ty=T0[1]+sgx*c.lat,da=Math.atan2(ty-c.y,tx-c.x),diff=Math.atan2(Math.sin(da-c.ang),Math.cos(da-c.ang)),maxT=fast?4.8:3.2*Math.min(1,.35+c.v/4);
  c.ang+=Math.max(-maxT*dt,Math.min(maxT*dt,diff));
  const endD=Math.hypot(path[path.length-1][0]-c.x,path[path.length-1][1]-c.y);
  let vtL=99;for(let ii=0;ii<INTX.length;ii++){const I=INTX[ii];if(Math.abs(I.X-c.x)>16||Math.abs(I.Y-c.y)>16)continue;for(const [r,s0,g,hwO] of[[I.A,I.sA,0,I.B.hw],[I.B,I.sB,1,I.A.hw]]){const pr=projRoad(r,c.x,c.y);if(pr.d>r.hw+.9)continue;const al=pr.tx*ca+pr.ty*sa;if(Math.abs(al)<.7)continue;const dirS=al>0?1:-1,ds=(s0-pr.s)*dirS,stopD=hwO+3.1;if(ds>stopD-.4&&ds<stopD+9){const gs=tlGreen(g);if(gs==0||(gs==2&&ds>stopD+2.6))vtL=Math.min(vtL,Math.max(0,(ds-stopD)*.9))}}}
- let vt=vmax*Math.max(.45,1-Math.abs(diff)*.55);vt=Math.min(vt,blockV,vtL,Math.max(2.4,endD*1.1));
- c.v+=Math.max(-14*dt,Math.min(9*dt,vt-c.v));
- const nx2=c.x+Math.cos(c.ang)*c.v*dt,ny2=c.y+Math.sin(c.ang)*c.v*dt;let hitO=null;
- for(const o of ents){if(o===obsSelf||o.t!='car'||o.dead||o.gai)continue;if(Math.abs(o.x-nx2)>1.5||Math.abs(o.y-ny2)>1.5)continue;if(Math.hypot(o.x-nx2,o.y-ny2)<(o.bus?1.15:.74)&&((o.x-c.x)*ca+(o.y-c.y)*sa)>0){hitO=o;break}}
- if(hitO){c.v=0;c.blocked=(c.blocked||0)+dt;if(c.blocked>1.6){const sd=((hitO.x-c.x)*-sa+(hitO.y-c.y)*ca)>=0?1:-1;hitO.x+=-sa*sd*1.5;hitO.y+=ca*sd*1.5;c.blocked=0}else if(c.blocked>.7){c.lat=c.lat>=0?-1.6:1.6}}
+ let vt=vmax*Math.max(fast?.85:.45,1-Math.abs(diff)*.55);vt=Math.min(vt,blockV,fast?99:vtL,fast?Math.max(4,endD*1.5):Math.max(2.4,endD*1.1));
+ c.v+=Math.max(-14*dt,Math.min((fast?14:9)*dt,vt-c.v));
+ const nx2=c.x+Math.cos(c.ang)*c.v*dt,ny2=c.y+Math.sin(c.ang)*c.v*dt;let hitO=null;if(c.ghost>0)c.ghost-=dt;
+ for(const o of ents){if(c.ghost>0)break;if(o===obsSelf||o.t!='car'||o.dead||o.gai)continue;if(Math.abs(o.x-nx2)>1.5||Math.abs(o.y-ny2)>1.5)continue;if(Math.hypot(o.x-nx2,o.y-ny2)<(o.bus?1.15:.74)&&((o.x-c.x)*ca+(o.y-c.y)*sa)>0){hitO=o;break}}
+ if(hitO){c.v=0;c.blocked=(c.blocked||0)+dt;if(c.blocked>1.3){const sd=((hitO.x-c.x)*-sa+(hitO.y-c.y)*ca)>=0?1:-1;if(hitO.parked||hitO.fixed||hitO.free){hitO.x+=-sa*sd*1.5;hitO.y+=ca*sd*1.5}else{hitO.pyield=2.5;c.ghost=.9}c.blocked=0}else if(c.blocked>.7){c.lat=c.lat>=0?-1.6:1.6}}
  else{c.blocked=0;c.x=nx2;c.y=ny2}}
 const POLICEL=[];
 function gaiRoute(e,dt){e.rt=(e.rt||0)-dt;if(!e.path||e.rt<=0||e.pi>=e.path.length-1){e.path=routeTo(e.x,e.y,px,py);e.pi=0;e.rt=2.5;e.lat=e.lat||0}
