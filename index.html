@@ -383,10 +383,10 @@ const STOPS=[];
 function spawnWaiter(st){if(ents.length>900)return;const x=st.x+(Math.random()-.5)*2.4,y=st.y+(Math.random()-.5)*2.4;if(hit(x,y))return;ents.push({t:'ped',x,y,h:Math.random()*6.28,sp:.3,ph:Math.random()*6,col:COAT[(Math.random()*COAT.length)|0],phone:Math.random()<.4,home:[st.x,st.y],wst:st,bp:Math.random()<.4?1:0,bpc:[60,70,110],cup:Math.random()<.2});st.n++}
 function spawnAlight(e,st){if(ents.length>900)return;const n=1+((Math.random()*3)|0),ca=Math.cos(e.ang),sa=Math.sin(e.ang);for(let k=0;k<n;k++)ents.push({t:'ped',x:e.x+ca*.72-sa*.68+(Math.random()-.5)*.3,y:e.y+sa*.72+ca*.68+(Math.random()-.5)*.3,h:Math.atan2(ca,-sa),sp:.5+Math.random()*.3,ph:Math.random()*6,col:COAT[(Math.random()*COAT.length)|0],phone:Math.random()<.3,goto:[st.x+(Math.random()-.5)*1.4,st.y+(Math.random()-.5)*1.4],bp:Math.random()<.4?1:0,bpc:[120,60,60]})}
 function busTarget(e,tgt,dt){
- if(e.bst=='dwell'){e.dwell-=dt;e.doors=1;const ca=Math.cos(e.ang),sa=Math.sin(e.ang);e.doorX=e.x+ca*.72-sa*.68;e.doorY=e.y+sa*.72+ca*.68;if(e.dwell<=0){e.bst='leave';e.doors=0;e.lastStop=e.stop;if(e.stop)e.stop.bus=null;e.stop=null}return 0}
+ if(e.bst=='dwell'){e.dwell-=dt;e.doors=1;const ca=Math.cos(e.ang),sa=Math.sin(e.ang);e.doorX=e.x+ca*.72-sa*.68;e.doorY=e.y+sa*.72+ca*.68;e.dx=e.doorX;e.dy=e.doorY;if(e.dwell<=0){e.bst='leave';e.doors=0;e.lastStop=e.stop;if(e.stop)e.stop.bus=null;e.stop=null}return 0}
  if(e.bst=='brake'){const st=e.stop,ds=(st.s-e.s)*e.dir;if(ds<.5||(ds<1.3&&e.v<.12)){e.bst='dwell';e.dwell=6+Math.random()*3;e.v=0;st.bus=e;e.doors=1;spawnAlight(e,st);return 0}if(ds<-1.5){e.bst=null;e.stop=null;return tgt}return Math.min(tgt,Math.max(.22,ds*.5))}
  if(e.bst=='leave'){const ds=e.lastStop?(e.lastStop.s-e.s)*e.dir:-99;if(ds<-8||ds>6)e.bst=null;return tgt}
- for(const st of STOPS){if(st.r!==e.r||st===e.lastStop||st.sideT*e.dir<=0)continue;const ds=(st.s-e.s)*e.dir;if(ds>0&&ds<10){e.bst='brake';e.stop=st;break}}
+ for(const st of STOPS){if(st.r!==e.r||st===e.lastStop||(st.sideT*e.dir<=0&&!st.r.o))continue;const ds=(st.s-e.s)*e.dir;if(ds>0&&ds<10){e.bst='brake';e.stop=st;break}}
  return tgt}
 function stopsStep(dt){if(ents.length>900)return;for(const st of STOPS){if(Math.abs(st.x-px)>90||Math.abs(st.y-py)>90)continue;if(st.n<0)st.n=0;st.rt-=dt;if(st.n<3&&st.rt<=0&&!(Math.abs(st.x-px)<14&&Math.abs(st.y-py)<14)){spawnWaiter(st);st.rt=14+Math.random()*25}}}
 function birdStep(e,dt){const dx=e.x-px,dy=e.y-py,dd=Math.hypot(dx,dy),sp=Math.abs(v);
@@ -470,6 +470,18 @@ function passFx(){const P=PASS;if(!P)return;const yaw=P.yaw,k=.62+.38*dawnS,c=(r
  const sx0=((-yaw*F*.9)%46+46)%46;ctx.fillStyle=c(52,76,140);for(let x=-46+sx0;x<W;x+=46){ctx.fillRect(Math.round(x),sill+8,30,Math.round(H*.12));ctx.fillStyle=c(66,94,168);ctx.fillRect(Math.round(x),sill+8,30,3);ctx.fillStyle=c(52,76,140)}
  ctx.fillStyle=c(230,190,40);ctx.fillRect(0,Math.round(top+H*.04),W,3)}
 function teleportGuard(){if(mode=='pass')passExit(true)}
+function frontBlock(e,tgt,dt){
+ if(e.fbI>0){e.fbI-=dt;return tgt}
+ const hx=e.hx,hy=e.hy;let stop=false;
+ for(const o of ents){if(o===e||o.t!='car'||o.dead||o.parked||o.fixed||o.hx===undefined)continue;if(o.r===e.r&&o.dir==e.dir)continue;
+  const dx=o.x-e.x,dy=o.y-e.y;if(Math.abs(dx)>4.2||Math.abs(dy)>4.2)continue;
+  const al=dx*hx+dy*hy,lt=-dx*hy+dy*hx,dot=o.hx*hx+o.hy*hy;
+  if(dot<-.55)continue;
+  if(al<.2||al>(o.bus?3.4:2.3)||Math.abs(lt)>(o.bus?.95:.75)+.1)continue;
+  if(dot>.6&&(o.v||0)>=(e.v||0)&&al>1)continue;
+  stop=true;break}
+ if(stop){e.fbT=(e.fbT||0)+dt;if(e.fbT>3.2){e.fbI=2.5;e.fbT=0}return 0}
+ e.fbT=Math.max(0,(e.fbT||0)-dt*2);return tgt}
 function step(dt){
  time+=dt;POLICEL.length=0;for(const e of ents)if(e.gai&&!e.dead&&(e.v||0)>2)POLICEL.push(e);if(ESC)POLICEL.push({x:px,y:py,ang:a,v:Math.max(v,3)});
   let st=(keys.ArrowRight||keys.KeyD||ctl.r?1:0)-(keys.ArrowLeft||keys.KeyA||ctl.l?1:0);
@@ -504,6 +516,7 @@ function step(dt){
    if(e.bus&&!e.fixed&&e.r)tgt=busTarget(e,tgt,dt);
    if(!e.gai&&!e.fixed&&!e.parked&&e.r)tgt=jamAdj(e,tgt);
    if(!e.gai&&!e.fixed&&!e.parked&&e.r&&e.hx!==undefined)tgt=rightPriority(e,tgt,dt);
+   if(!e.gai&&!e.fixed&&!e.parked&&e.r&&e.hx!==undefined)tgt=frontBlock(e,tgt,dt);
    e.v+=(tgt-e.v)*Math.min(1,dt*3);e.s+=e.dir*e.v*dt;if(e.s>e.r.L){if(e.r.o)e.s=0;else{e.s=e.r.L;e.dir=-1}}if(e.s<0){e.s=0;e.dir=1}
    const p=polyPos(e.r,e.s),hx=p.tx*e.dir,hy=p.ty*e.dir,of=e.r.hw*(.5+.38*e.dg);e.x=p.x-hy*of;e.y=p.y+hx*of;e.hx=hx;e.hy=hy;const tAng=Math.atan2(hy,hx)+Math.atan2(e.r.hw*.38*dgd,Math.max(.7,e.v))*.9;if(!e.angI){e.ang=tAng;e.angI=1}let dA=tAng-e.ang;dA=Math.atan2(Math.sin(dA),Math.cos(dA));e.ang+=dA*Math.min(1,dt*7);
    collideCar(e)
@@ -520,7 +533,7 @@ function step(dt){
    if(e.busE){if(e.st=='in'){e.hide-=dt;if(e.hide<=0){e.st='out';e.x=e.busE.dx;e.y=e.busE.dy}continue}
     if(e.st=='board'){const dxb=e.busE.dx-e.x,dyb=e.busE.dy-e.y;e.h=Math.atan2(dyb,dxb);if(Math.hypot(dxb,dyb)<.9){e.st='in';e.hide=5+Math.random()*9;continue}}
     else if(e.st=='out'){e.h=Math.atan2(e.home[1]-e.y,e.home[0]-e.x);if(Math.hypot(e.x-e.home[0],e.y-e.home[1])<2.2)e.st='wait'}
-    else if(Math.random()<dt*.05)e.st='board'}
+    else if(Math.random()<dt*.05&&(!e.busE.r||e.busE.bst=='dwell'))e.st='board'}
    if(e.cm){e.tm-=dt;if(e.mode==0){if(e.tm<=0)e.mode=1}else{const dxm=e.cm[0]-e.x,dym=e.cm[1]-e.y;e.h=Math.atan2(dym,dxm);if(Math.hypot(dxm,dym)<1.4){e.mode=0;e.x=e.cm[0]+(Math.random()-.5);e.y=e.cm[1]+1.8;e.h=Math.random()*6.28;e.tm=9+Math.random()*10}}}
    if(e.home&&e.st!='board'&&e.st!='out'&&Math.hypot(e.x-e.home[0],e.y-e.home[1])>3.5)e.h=Math.atan2(e.home[1]-e.y,e.home[0]-e.x);
    if((hornOn||ESC||(mode!='foot'&&mode!='scooter'&&Math.abs(v)>2.2))&&!e.guard&&!(e.react>0)){const dxp=e.x-px,dyp=e.y-py,al2=dxp*Math.cos(a)+dyp*Math.sin(a),sl=-dxp*Math.sin(a)+dyp*Math.cos(a);if(al2>-1&&al2<(hornOn?22:9)&&Math.abs(sl)<(hornOn?5:3)){e.flee=1.8;e.fh=a+(sl>=0?1:-1)*Math.PI/2}}
@@ -1131,8 +1144,12 @@ function initWorld2(){
   for(let k=0;k<2;k++){const side=k&1,q=side?pb:pa;const e={t:'ped',x:q[0]+(R()-.5)*.5,y:q[1]+(R()-.5)*.5,h:0,sp:0,vsp:.85+R()*.2,ph:R()*6,col:COAT[(made*2+k)%COAT.length],phone:R()<.25,xw:{g,pts:[pa,pb]},side,st:'wait',tm:R()*8};ents.push(e);CROSSERS.push(e)}made++}}
  {const fixedB=ents.filter(e=>e.t=='car'&&e.fixed&&e.bus);
   for(const s of spr){if(s.t!='bus')continue;let best=null;for(const r of roads){if(!(r.k=='r'||r.k=='s')||!r.drive)continue;for(let i=0;i<r.P.length-1;i++){const a1=r.P[i],b1=r.P[i+1],dx=b1[0]-a1[0],dy=b1[1]-a1[1],l2=dx*dx+dy*dy||1,l=Math.sqrt(l2);let t=((s.x-a1[0])*dx+(s.y-a1[1])*dy)/l2;t=t<0?0:t>1?1:t;const qx=a1[0]+dx*t,qy=a1[1]+dy*t,d=Math.hypot(s.x-qx,s.y-qy);if(!best||d<best.d)best={d,r,s:r.cum[i]+t*l,qx,qy,tx:dx/l,ty:dy/l}}}
-   if(!best||best.d>22||best.r.L<20||best.s<5||best.s>best.r.L-5)continue;if(fixedB.some(b=>Math.hypot(b.x-s.x,b.y-s.y)<14))continue;
-   const st={x:s.x,y:s.y,r:best.r,s:best.s,sideT:Math.sign((s.x-best.qx)*(-best.ty)+(s.y-best.qy)*best.tx)||1,n:0,rt:R()*8,bus:null};STOPS.push(st);for(let k=0;k<3;k++)spawnWaiter(st)}
+   if(!best||best.d>22||best.r.L<20||best.s<5||best.s>best.r.L-5)continue;const hasF=fixedB.some(b=>Math.hypot(b.x-s.x,b.y-s.y)<14);
+   const st={x:s.x,y:s.y,r:best.r,s:best.s,sideT:Math.sign((s.x-best.qx)*(-best.ty)+(s.y-best.qy)*best.tx)||1,n:0,rt:R()*8,bus:null};STOPS.push(st);if(!hasF)for(let k=0;k<3;k++)spawnWaiter(st)}
+  for(const b of fixedB){let st=null,bd=14;for(const t of STOPS){if(t.bus)continue;const d=Math.hypot(t.x-b.x,t.y-b.y);if(d<bd){bd=d;st=t}}
+   if(!st||!st.r.drive){b.dead=true;continue}
+   b.fixed=false;b.r=st.r;b.s=st.s;b.dir=st.r.o?1:(st.sideT>0?1:-1);b.v=0;b.sp=1.5+R()*.4;b.bst='dwell';b.dwell=2+R()*12;b.doors=1;b.stop=st;st.bus=b;b.angI=0;
+   const pp=polyPos(st.r,st.s);b.hx=pp.tx*b.dir;b.hy=pp.ty*b.dir;b.x=pp.x-b.hy*st.r.hw*.5;b.y=pp.y+b.hx*st.r.hw*.5;b.ang=Math.atan2(b.hy,b.hx)}
   const cnt=new Map();for(const st of STOPS)cnt.set(st.r,(cnt.get(st.r)||0)+1);
   for(const r of [...cnt.entries()].sort((p,q)=>q[1]-p[1]).slice(0,10).map(x=>x[0])){let c=ents.find(e=>e.t=='car'&&!e.fixed&&!e.parked&&e.r===r&&!e.bus);if(!c){c={t:'car',r,s:R()*r.L,dir:r.o?1:(R()<.5?1:-1),v:0,sp:1.6,col:[200,205,220],x:0,y:0,ang:0,hx:1,hy:0};ents.push(c)}c.bus=true;c.sp=1.5+R()*.4;c.col=[200,205,220]}}
  const mon3=DATA.poi.find(p=>p.n=='М. В. Ломоносову')||{x:msx,y:msy+30};
