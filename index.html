@@ -122,9 +122,9 @@ function addPortico(mx_,my_,tx,ty,nx,ny,wH,ph,N,sd,sh,nC,dcol,pid,opt){
  if(!(opt&&opt.noSlab)){const sl=[P(-wH-.4,0),P(wH+.4,0),P(wH+.4,dcol+.55),P(-wH-.4,dcol+.55)];for(let i=0;i<4;i++)addEdge(sl[i],sl[(i+1)%4],hl+ph+.45,17,(pid+i)%11,{z0:hl+ph})}
  fillFine([[P(-wH-.7,0),P(wH+.7,0),P(wH+.7,w0+N*sd),P(-wH-.7,w0+N*sd)]])}
 const ECE=[407.0,456.0];
-function econ(b){const h=hc(b.h);b.r.forEach((r,ri)=>{for(let i=0;i<r.length;i++){const p=r[i],q=r[(i+1)%r.length];addEdge(p,q,h,14,(ri*3+i)%11,Math.hypot((p[0]+q[0])/2-ECE[0],(p[1]+q[1])/2-ECE[1])<3.6?{gl:1}:null)}});
+function econ(b){const h=hc(b.h);b.r.forEach((r,ri)=>{for(let i=0;i<r.length;i++){const p=r[i],q=r[(i+1)%r.length];const dE=Math.hypot((p[0]+q[0])/2-ECE[0],(p[1]+q[1])/2-ECE[1]),ll=Math.hypot(q[0]-p[0],q[1]-p[1]),ek=dE<7.5?'ent':ll>=7?'glass':dE<12?'bronze':'stone';addEdge(p,q,h,14,(ri*3+i)%11,{ek,gl:dE<3.6?1:0})}});
  const P=(u,w)=>[ECE[0]+w,ECE[1]+u],sl=[P(-2.8,0),P(2.8,0),P(2.8,2.0),P(-2.8,2.0)];for(let i=0;i<4;i++)addEdge(sl[i],sl[(i+1)%4],2.35,17,i,{z0:1.9});
- spr.push({t:'mobius',x:ECE[0]+3.6,y:ECE[1]+2.6})}
+ spr.push({t:'mobius',x:ECE[0]+3.6,y:ECE[1]+2.6});for(const u of[-2.2,-1.1,0,1.1,2.2])spr.push({t:'glb',x:ECE[0]+1.25,y:ECE[1]+u})}
 const CHIM=[];let msx=0,msy=0,starX=0,starY=0,starH=hc(235);
 DATA.b.forEach(b=>{fillFine(b.r);fillPoly(b.r,(x,y,i)=>{if(map[i]!=1){map[i]=5;CAT[i]=b.c}});
  if(b.t){msx=b.cx;msy=b.cy;
@@ -635,6 +635,37 @@ function walls(){const fx=Math.cos(a),fy=Math.sin(a),rx=-fy,ry=fx;
      if(cat==8){const q=hash(Math.floor(wu*3),Math.floor(z*3));r*=.6+q/120;g*=.6+q/90;b*=.6+q/120;if(z>h-.5){r=170;g=185;b=205}}
      else if(cat==7&&h>44&&z>41.6){r=255;g=214;b=110;em=true}
      else if(e.ck&&((wu-e.l/2)**2+(z-e.ck[0])**2)<e.ck[1]*e.ck[1]){const dxx=wu-e.l/2,dzz=z-e.ck[0];if(Math.abs(dxx)<.07||(Math.abs(dzz)<.07&&dxx>0&&dxx<e.ck[1]*.75)){r=46;g=34;b=26}else{r=255;g=242;b=200}em=true}
+     else if(cat==14&&e.ek){const ek=e.ek,fzh=z/h,uu=hx*(e.ex/e.l)+hy*(e.ey/e.l),dk=.55+.45*dawnS,nlt=lit*100*litK;
+      if(z>h-.14){r=200;g=206;b=216}
+      else if(ek=='stone'){
+       if(z<.36){r=76;g=54;b=50}
+       else{r=212;g=200;b=178;const tu=uu/.46,tz=z/.2,fu=tu-Math.floor(tu),fz2=tz-Math.floor(tz);
+        if(fu<.06||fz2<.07){r*=.84;g*=.84;b*=.86}else{const vv=.95+hash(Math.floor(tu)+mx*3,Math.floor(tz)+my*5)/1000;r*=vv;g*=vv;b*=vv}
+        const top=fzh>.8&&fzh<.955,rib=(fzh>.305&&fzh<.345)||(fzh>.455&&fzh<.495)||(fzh>.525&&fzh<.565)||(fzh>.082&&fzh<.108)||top;
+        if(rib){const pu=uu/(top?.95:.8),pf=pu-Math.floor(pu),zb=top?(fzh-.8)/.155:.5;
+         const fr=!top&&((fzh>.305&&fzh<.31)||(fzh>.34&&fzh<.345)||(fzh>.455&&fzh<.46)||(fzh>.49&&fzh<.495)||(fzh>.525&&fzh<.53)||(fzh>.56&&fzh<.565)||(fzh>.082&&fzh<.087)||(fzh>.103&&fzh<.108));
+         if(pf<.05||pf>.95||(top&&Math.abs(zb-.5)<.035)||fr){r=236;g=238;b=240}
+         else if(hash(Math.floor(pu)+mx*5,Math.floor(fzh*40)+my)<nlt){r=255;g=226;b=160;em=true}
+         else{const gk=.35+.65*dawnS;r=40+70*gk+(top?20*zb:0);g=52+78*gk+(top?20*zb:0);b=72+84*gk+(top?16*zb:0)}}}}
+      else if(ek=='glass'){const pu=uu/.72,pf=pu-Math.floor(pu),pzf=z/.5-Math.floor(z/.5);
+       if(z<.5){r=58;g=62;b=68}
+       else if(pf<.07||pzf<.1){r=84;g=90;b=98}
+       else if(((z/.95)%1)<.12){r=150;g=146;b=136}
+       else{r=(60+90*fzh)*dk+10;g=(88+90*fzh)*dk+12;b=(110+80*fzh)*dk+16;if(hash(Math.floor(pu*.5)+mx*3,Math.floor(z/.95)+my*5)<nlt){r=255;g=228;b=170;em=true}}}
+      else if(ek=='bronze'){
+       if(z<.3){r=70;g=48;b=44}
+       else{const pu=uu/.9,pf=pu-Math.floor(pu),pz=z/.95,pzf=pz-Math.floor(pz),sh=.8+.17*Math.sin(uu*.9+z*.6)+.1*fzh;r=132*sh;g=86*sh;b=68*sh;
+        if(pf<.04||pzf<.03){r*=.7;g*=.7;b*=.7}else if(hash(Math.floor(pu)+mx,Math.floor(pz)+my*3)<8){r=Math.min(255,r+50);g=Math.min(255,g+40);b=Math.min(255,b+34)}}}
+      else{const dEn=Math.hypot(hx-ECE[0],hy-ECE[1]);
+       if(z<1.85){
+        if(z<.12){r=80;g=82;b=88}
+        else if(dEn<.55&&z<1.0){if(dEn<.06||dEn>.5||z>.95){r=205;g=208;b=214}else{r=60;g=74;b=88;if(dawnS<.7||hash(mx,my)<50){r=255;g=222;b=164;em=true}}}
+        else if(dEn>=.75&&dEn<1.9&&z<1.0){const lf=((dEn-.75)/.55)%1;if(lf<.08||lf>.92||z<.14||z>.92){r=200;g=204;b=210}else if(lf>.8&&lf<.86&&z>.4&&z<.58){r=235;g=235;b=235}else{r=(54+40*dawnS)|0;g=(72+44*dawnS)|0;b=(90+46*dawnS)|0;if(dawnS<.7){r=240;g=210;b=156;em=true}}}
+        else{const pf=(uu/.9)%1,pzf=(z/.62)%1;if(pf<.06||pzf<.08||(z>1.0&&z<1.08)){r=96;g=100;b=108}else{r=(46+64*dawnS)|0;g=(62+70*dawnS)|0;b=(78+76*dawnS)|0}}}
+       else{const pu=uu/.8,pf=pu-Math.floor(pu),pzf=z/.5-Math.floor(z/.5),tr=hash(Math.floor(uu*2.2)+3,Math.floor(z*3));
+        if(pf<.05||pzf<.07){r=64;g=66;b=72}
+        else if(((z/.95)%1)<.1){r=210;g=205;b=190;em=dawnS<.7}
+        else{const vv=1-.28*(tr/100);r=((64+90*fzh)*dk+10)*vv;g=((92+92*fzh)*dk+12)*vv;b=((112+84*fzh)*dk+16)*vv}}}}
      else if(e.ptl&&Math.abs(wu-e.l/2)<e.pw&&z<e.ph){const q=(wu-e.l/2)/e.pw,aq=Math.abs(q),nl=lit*100*litK>30;
       if(cat==7){r=192;g=178;b=154;
        if(z>e.ph-.25){r=206;g=192;b=166}
@@ -765,6 +796,7 @@ function draw3D(s,d,sx,gy,sc){const DK=[24,24,30];
  switch(s.t){
  case'lamp':{const an=((s.x*3.1+s.y*1.7)%6.28),ax=s.x+Math.cos(an)*.14,ay=s.y+Math.sin(an)*.14;BX3(s.x,s.y,0,.07,.07,0,1.5,DK,d);BX3((s.x+ax)/2,(s.y+ay)/2,an,.16,.05,1.46,1.52,DK,d);BX3(ax,ay,an,.16,.1,1.4,1.46,[70+185*lampK,66+166*lampK,60+116*lampK],d);if(lampK>.03)lamp3(ax,ay,1.4,[255*lampK|0,190*lampK|0,100*lampK|0],.1,d,false,true);return true}
  case'clamp':{const an=((s.x*2.3+s.y*1.1)%3.14),ux=-Math.sin(an),uy=Math.cos(an);BX3(s.x,s.y,0,.08,.08,0,1.95,DK,d);BX3(s.x,s.y,an+1.5708,.6,.05,1.7,1.76,DK,d);for(const [o,z] of[[0,1.98],[-.13,1.9],[.13,1.9],[-.24,1.78],[.24,1.78]]){BX3(s.x+ux*o,s.y+uy*o,0,.07,.07,z-.06,z,[70+185*lampK,66+164*lampK,60+110*lampK],d);if(lampK>.03)lamp3(s.x+ux*o,s.y+uy*o,z,[255*lampK|0,185*lampK|0,95*lampK|0],.1,d,false,true)}return true}
+ case'glb':{BX3(s.x,s.y,0,.16,.16,1.72,1.88,[244,242,232],d);lamp3(s.x,s.y,1.8,[255,244,214],.12,d,false,true);return true}
  case'rwk':{const ca=Math.cos(s.ang),sa=Math.sin(s.ang),nx=-sa,ny=ca;BX3(s.x,s.y,s.ang,s.len,s.wid,0,.14,[104,86,66],d);
   for(let k=-2;k<=2;k++){const u=k*1.1;BX3(s.x+ca*u-nx*s.wid*.42,s.y+sa*u-ny*s.wid*.42,s.ang,1.0,.07,.42,.82,(k&1)?[240,240,240]:[238,112,28],d)}
   for(const u of[-2.7,2.7]){const lx=s.x+ca*u-nx*s.wid*.42,ly=s.y+sa*u-ny*s.wid*.42;BX3(lx,ly,0,.06,.06,0,1.05,DK,d);if(((time*2)|0)%2==0)lamp3(lx,ly,1.08,[255,170,40],.1,d,false,true)}return true}
@@ -837,7 +869,7 @@ function sprites(){
  const fx=Math.cos(a),fy=Math.sin(a),rx=-fy,ry=fx,list=[];
  const add=s=>{if(s.st=='in'||s.hidden)return;const dx=s.x-px,dy=s.y-py,dp=dx*fx+dy*fy;if(dp<.35||dp>(s.t=='star'?MAXT:SPMAX))return;const lt=dx*rx+dy*ry,sc=F/dp,sx=W/2+lt*sc;if(Math.abs(sx-W/2)>W*1.2)return;list.push([dp,sx,sc,s])};
  for(const s of spr)add(s);for(const e of ents)add(e);if(SELF)add(SELF);
- list.sort((p,q)=>q[0]-p[0]);const HW={eagle:2.2,grp:.9,pedlamp:.5,planter:.35,xtree:.9,garl:6,snowman:.35,bird:.3,urn:.2,bench:.45,scooter:.7,tree:.6,lamp:.3,clamp:.4,tl:.25,car:1.2,ped:.2,rov:.25,statue:1.7,fount:1.1,metro:1.6,flw:.25,view:1.8,mobius:.5,star:.2,dome:.7,clock:.35,bus:1.1,rwk:3,cone:.25,rsign:.7},ph=((time/8)|0)%2,HG={eagle:8,grp:2.2,pedlamp:1.8,planter:.35,xtree:2.2,garl:.4,snowman:.8,bird:.35,urn:.25,bench:.3,tree:4.6,lamp:1.6,clamp:2,tl:1,car:.42,ped:.44,rov:.3,statue:4.9,fount:1.1,metro:2.5,dome:8,star:70,scooter:.5,clock:2.45,bus:1.5,metro:3.4,view:.6,flw:.2,mobius:1.3,rwk:.9,cone:.4,rsign:1.8};
+ list.sort((p,q)=>q[0]-p[0]);const HW={eagle:2.2,grp:.9,pedlamp:.5,planter:.35,xtree:.9,garl:6,snowman:.35,bird:.3,urn:.2,bench:.45,scooter:.7,tree:.6,lamp:.3,clamp:.4,tl:.25,car:1.2,ped:.2,rov:.25,statue:1.7,fount:1.1,metro:1.6,flw:.25,view:1.8,mobius:.5,star:.2,dome:.7,clock:.35,bus:1.1,rwk:3,cone:.25,rsign:.7,glb:.2},ph=((time/8)|0)%2,HG={eagle:8,grp:2.2,pedlamp:1.8,planter:.35,xtree:2.2,garl:.4,snowman:.8,bird:.35,urn:.25,bench:.3,tree:4.6,lamp:1.6,clamp:2,tl:1,car:.42,ped:.44,rov:.3,statue:4.9,fount:1.1,metro:2.5,dome:8,star:70,scooter:.5,clock:2.45,bus:1.5,metro:3.4,view:.6,flw:.2,mobius:1.3,rwk:.9,cone:.4,rsign:1.8,glb:2};
  for(const [d,sx,sc,s] of list){const gy=hz+CAMH*F/d,col=Math.round(sx);if(sc*(HG[s.t]||1)<1.3&&s.t!='star'&&s.t!='lamp'&&s.t!='clamp')continue;if((s.t=='lamp'||s.t=='clamp')&&d>48)continue;
   const hwT=s.bus?1.8:(HW[s.t]||.5)*1,hwp=hwT*sc,xa=Math.max(0,Math.floor(sx-hwp)),xb=Math.min(W-1,Math.ceil(sx+hwp)),sTop=gy-(HG[s.t]||1)*sc;let need=false,allHid=xb>=xa;
   for(let c=xa;c<=xb;c++){const lim=limitAt(c,d);if(lim<gy)need=true;if(lim>sTop)allHid=false}
