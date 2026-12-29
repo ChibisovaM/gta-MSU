@@ -1011,9 +1011,9 @@ function followPath(c,path,dt,vmax,obsSelf,fast){
  let vt=vmax*Math.max(fast?.85:.45,1-Math.abs(diff)*.55);vt=Math.min(vt,blockV,fast?99:vtL,fast?Math.max(4,endD*1.5):Math.max(2.4,endD*1.1));
  c.v+=Math.max(-14*dt,Math.min((fast?14:9)*dt,vt-c.v));
  const nx2=c.x+Math.cos(c.ang)*c.v*dt,ny2=c.y+Math.sin(c.ang)*c.v*dt;let hitO=null;if(c.ghost>0)c.ghost-=dt;
- for(const o of ents){if(c.ghost>0)break;if(o===obsSelf||o.t!='car'||o.dead||o.gai)continue;if(Math.abs(o.x-nx2)>1.5||Math.abs(o.y-ny2)>1.5)continue;if(Math.hypot(o.x-nx2,o.y-ny2)<(o.bus?1.15:.74)&&((o.x-c.x)*ca+(o.y-c.y)*sa)>0){hitO=o;break}}
- if(hitO){c.v=0;c.blocked=(c.blocked||0)+dt;if(c.blocked>1.3){const sd=((hitO.x-c.x)*-sa+(hitO.y-c.y)*ca)>=0?1:-1;if(hitO.parked||hitO.fixed||hitO.free){hitO.x+=-sa*sd*1.5;hitO.y+=ca*sd*1.5}else{hitO.pyield=2.5;c.ghost=.9}c.blocked=0}else if(c.blocked>.7){c.lat=c.lat>=0?-1.6:1.6}}
- else{c.blocked=0;c.x=nx2;c.y=ny2}}
+ for(const o of ents){if(c.ghost>0)break;if(o===obsSelf||o.t!='car'||o.dead||o.gai)continue;if(Math.abs(o.x-nx2)>1.5||Math.abs(o.y-ny2)>1.5)continue;if(Math.hypot(o.x-nx2,o.y-ny2)<(o.bus?.8:.52)&&((o.x-c.x)*ca+(o.y-c.y)*sa)>0){hitO=o;break}}
+ if(hitO){c.v=Math.min(c.v,3.4);c.blocked=(c.blocked||0)+dt;if(c.blocked>.45){if(!(hitO.parked||hitO.fixed||hitO.free))hitO.pyield=2.5;c.ghost=.9;c.blocked=0}}else c.blocked=0;
+ c.x=c.x+Math.cos(c.ang)*c.v*dt;c.y=c.y+Math.sin(c.ang)*c.v*dt}
 const POLICEL=[];
 function gaiRoute(e,dt){e.rt=(e.rt||0)-dt;if(!e.path||e.rt<=0||e.pi>=e.path.length-1){e.path=routeTo(e.x,e.y,px,py);e.pi=0;e.rt=2.5;e.lat=e.lat||0}
  const c=e._c||(e._c={x:e.x,y:e.y,ang:e.ang,v:e.v||0,pi:0,lat:0});c.x=e.x;c.y=e.y;c.ang=e.ang;c.v=e.v||0;c.pi=e.pi;c.lat=e.lat||0;
