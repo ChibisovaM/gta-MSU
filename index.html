@@ -34,13 +34,14 @@ html,body{overscroll-behavior:none;margin:0;height:100%;background:#0d1020;overf
 #H{left:auto;right:2.5%;bottom:21.5%;width:12%}
 #L,#R,#B,#D{bottom:5%}#U{bottom:14.5%}#EXI,#ACT{bottom:14.5%}#H{bottom:23.5%}#mm{bottom:15%}#gears{bottom:5%}#note{bottom:32%}
 #ACT{left:52.5%;bottom:14.5%;width:22%;height:8.4%}#EXI{left:25.5%;bottom:14.5%;width:22%;height:8.4%;aspect-ratio:auto;font-size:1.6vh}
+#ACT2{left:52.5%;bottom:23.5%;width:22%;height:8.4%;aspect-ratio:auto;padding:0 .8vh;box-sizing:border-box;text-align:center;line-height:1.15;font-size:1.7vh;white-space:normal;overflow:hidden}
 </style></head><body>
 <div id="wrap"><canvas id="c" width="180" height="320"></canvas>
 <div id="hud"><div id="by">by @ChibisovaM</div><div id="clock"></div><div id="place"></div>
 <div id="hint"></div>
 <canvas id="mm" width="64" height="64"></canvas>
 <div class="b" id="L">◀</div><div class="b" id="R">▶</div><div class="b" id="B">СТОП</div>
-<div class="b" id="U">▲</div><div class="b" id="D">▼</div><div class="b" id="RA">📻</div><div class="b" id="H">📢</div><div class="b" id="ACT">🅰</div><div class="b" id="EXI">⏏ выйти</div><div id="gears"></div><div id="mode"></div><div class="b" id="CAM">🎥</div></div>
+<div class="b" id="U">▲</div><div class="b" id="D">▼</div><div class="b" id="RA">📻</div><div class="b" id="H">📢</div><div class="b" id="ACT">🅰</div><div class="b" id="ACT2">🅱</div><div class="b" id="EXI">⏏ выйти</div><div id="gears"></div><div id="mode"></div><div class="b" id="CAM">🎥</div></div>
 <div id="fullmap"><canvas id="fm" width="540" height="960"></canvas><div id="fmHint">Коснись карты — телепорт · тащи, чтобы двигать</div><div class="fmB" id="fmX">✕</div><div class="fmB" id="fmZi">＋</div><div class="fmB" id="fmZo">－</div><div class="fmB" id="fmR">⟳</div><div id="fmBar"></div><div id="fmBy">by @ChibisovaM</div></div><div id="start"><div style="font-size:3.6vh;line-height:1.15;letter-spacing:.05vh">ПИКСЕЛЬНЫЙ<br>GTA VI В МГУ</div>
 <div style="font-size:3.2vh">🚶 🛴 🚗 🚌 🤖</div>
 <div style="line-height:1.4">Прогуляться до ГЗ пешком, доехать на самокате до смотровой, украсть автобус, прокатиться на тачке или даже взобраться на ровер? Веселись, пока за тобой не приехала полиция.</div>
@@ -1133,16 +1134,16 @@ function nearestAct(){let best=null,bd=1e9;
    else if(mode=='foot'&&e.t=='ped'&&e.sc&&!(e.fallT>0)&&!e.guard&&d<2.7&&d<bd){bd=d;best={k:'sjack',e,txt:'🛴 отнять'}}
    else if(e.t=='rov'&&!(e.fallT>0)&&!e.ride&&d<2.3&&d<bd){bd=d;best={k:'rid',e,txt:'🤖 сесть'}}
    else if(e.t=='car'&&!e.gai&&!e.free&&(e.parked||e.fixed)&&d<(e.bus?3.2:2.6)&&d<bd){bd=d;best={k:'park',e,txt:e.bus?'🚌 сесть':'🚗 сесть'}}
-   else if(mode=='foot'&&e.t=='car'&&e.bus&&e.bst=='dwell'&&!e.gai&&!e.parked&&!e.fixed&&!e.free&&d<4.2&&d<bd){bd=d;best={k:'pass',e,txt:'🚌 в автобус'}}
+   else if(mode=='foot'&&e.t=='car'&&e.bus&&!e.gai&&!e.parked&&!e.fixed&&!e.free&&d<4.2&&d<bd){bd=d;best={k:'pass',e,txt:'🚌 ехать',alt:{k:'jack',e,txt:'🚌 угнать'}}}
    else if(e.t=='car'&&!e.gai&&!e.parked&&!e.fixed&&!e.free&&d<(e.bus?3.4:3)&&d<bd){bd=d;best={k:'jack',e,txt:e.bus?'🚌 отнять':'🚗 отнять'}}}}
  return best}
 function applyCam(){CAMH=mode=='pass'?.78:mode=='foot'?.42:cam3?(mode=='bus'?1.15:mode=='car'?.8:.9):(mode=='car'?.22:mode=='bus'?.5:.42);FB=((mode=='car'||mode=='bus')&&!cam3)?DT:H}
 function setMode(m){mode=m;scooter=(m=='foot'||m=='scooter'||m=='rover');applyCam();if(rg)rg.gain.value=(m=='car'||m=='bus')?.9:0;gear=0;v=0;steer=0;plat=0;if(eng)eng.type=(m=='scooter'||m=='rover')?'sine':'sawtooth';if(typeof hudUpdate=='function')hudUpdate()}
-function doAction(){const n=nearestAct();if(!n)return;const e=n.e;
+function doAction(alt){const n0=nearestAct();if(!n0)return;const n=(alt===true&&n0.alt)?n0.alt:n0;const e=n.e;
  if(n.k=='sc'){e.dead=true;setMode('scooter');hint('Самокат: ▲ — ехать');setTimeout(()=>hint(''),1800)}
  else if(n.k=='sjack'){const dir=Math.atan2(e.y-py,e.x-px);a=e.ah!==undefined?e.ah:a;px=e.x;py=e.y;e.sc=false;e.fallT=2.6;e.kx=Math.cos(dir)*1.4;e.ky=Math.sin(dir)*1.4;e.phone=true;setMode('scooter');crimeC++;crimeT=130;crimeCheck();hint('Самокат отнят!');setTimeout(()=>hint(''),1800)}
  else if(n.k=='pass'){passBoard(e)}
- else if(n.k=='park'||n.k=='jack'){e.dead=true;px=e.x;py=e.y;if(e.ang!==undefined)a=e.ang;carCol=e.col||carCol;carBus=!!e.bus;setMode(e.bus?'bus':'car');
+ else if(n.k=='park'||n.k=='jack'){if(e.stop&&e.stop.bus===e)e.stop.bus=null;e.dead=true;px=e.x;py=e.y;if(e.ang!==undefined)a=e.ang;carCol=e.col||carCol;carBus=!!e.bus;setMode(e.bus?'bus':'car');
   if(n.k=='jack'){ents.push({t:'ped',x:px+Math.cos(a+1.6)*1.2,y:py+Math.sin(a+1.6)*1.2,h:a+1.6,sp:.9,ph:0,col:[90,110,160],phone:true,fallT:2.4,kx:Math.cos(a+1.6)*1.2,ky:Math.sin(a+1.6)*1.2});crimeC++;crimeT=130;hint('Угон!');setTimeout(()=>hint(''),1800);crimeCheck()}
   else{hint(e.bus?'Автобус: ▲ — ехать':'Машина: ▲ — ехать');setTimeout(()=>hint(''),1800)}}
  else if(n.k=='rid'){if(mode!='foot'&&mode!='scooter')return;e.dead=true;if(mode=='scooter')ents.push({t:'scooter',x:px,y:py,ang:a,col:[250,204,40]});px=e.x;py=e.y;setMode('rover');hint('Ровер: ▲ — ехать (он медленный)');setTimeout(()=>hint(''),2000)}
@@ -1156,7 +1157,7 @@ function doExit(){if(mode=='foot')return;if(mode=='pass'){passExit();return}
 function hudUpdate(){
  const lbl=mode=='rover'?'🤖 ровер · D'+gear:mode=='foot'?('🚶 '+(gear<=0?'стоишь':gear==1?'идёшь':'бежишь')):mode=='scooter'?'🛴 самокат · D'+gear:mode=='bus'?'🚌 автобус · D'+gear:mode=='pass'?'🚌 пассажир':'🚗 машина · D'+gear;document.getElementById('mode').textContent=lbl;updateGears();
  const veh=mode!='foot',n=nearestAct(),ab=document.getElementById('ACT'),sh=(id,on)=>{document.getElementById(id).style.display=on?'flex':'none'};
- if(n){ab.textContent=n.txt;ab.style.fontSize=(n.txt.length<=10?2.0:n.txt.length<=16?1.7:1.45)+'vh'}sh('ACT',!!n);sh('EXI',veh);sh('CAM',veh);sh('H',mode=='car'||mode=='bus'||mode=='scooter');sh('RA',mode=='car'||mode=='bus');for(const id of['L','R','B','U','D'])document.getElementById(id).style.display=ESC?'none':'flex';if(mode=='pass')for(const id of['CAM','B','U','D'])document.getElementById(id).style.display='none';if(ESC)for(const id of['ACT','EXI','CAM','H','RA'])document.getElementById(id).style.display='none'}
+ if(n){ab.textContent=n.txt;ab.style.fontSize=(n.txt.length<=10?2.0:n.txt.length<=16?1.7:1.45)+'vh'}sh('ACT',!!n);{const a2=document.getElementById('ACT2');if(n&&n.alt){a2.textContent=n.alt.txt;a2.style.fontSize=(n.alt.txt.length<=10?2.0:n.alt.txt.length<=16?1.7:1.45)+'vh'}sh('ACT2',!!(n&&n.alt))}sh('EXI',veh);sh('CAM',veh);sh('H',mode=='car'||mode=='bus'||mode=='scooter');sh('RA',mode=='car'||mode=='bus');for(const id of['L','R','B','U','D'])document.getElementById(id).style.display=ESC?'none':'flex';if(mode=='pass')for(const id of['CAM','B','U','D'])document.getElementById(id).style.display='none';if(ESC)for(const id of['ACT','ACT2','EXI','CAM','H','RA'])document.getElementById(id).style.display='none'}
 const SCOL=[[250,204,40],[250,204,40],[250,204,40],[250,204,40]];
 function initWorld2(){
  spr.forEach(s=>{if(s.t=='bus'&&s.ang===undefined){let bd=1e9,bx=0,by=0;for(const r of roads){if(!(r.k=='r'||r.k=='s'))continue;for(let i=0;i<r.P.length-1;i++){const a1=r.P[i],b1=r.P[i+1],dx=b1[0]-a1[0],dy=b1[1]-a1[1],l2=dx*dx+dy*dy||1;let t=((s.x-a1[0])*dx+(s.y-a1[1])*dy)/l2;t=t<0?0:t>1?1:t;const qx=a1[0]+dx*t,qy=a1[1]+dy*t,d=Math.hypot(s.x-qx,s.y-qy);if(d<bd){bd=d;bx=qx;by=qy}}}if(bd<40)s.ang=Math.atan2(by-s.y,bx-s.x)}});
@@ -1217,7 +1218,7 @@ POLICE_HQ=courtyardOf('ДС, корпус Д')||[msx,msy+20];
 WC[28]=[116,58,54];WC[29]=[178,134,110];LIT[28]=LIT[29]=0;STY[28]=STY[29]=0;UP[28]=UP[29]=.12;WC[27]=[148,84,66];LIT[27]=.3;STY[27]=5;UP[27]=.2;WC[25]=[176,170,150];WC[26]=[140,138,132];LIT[25]=.3;LIT[26]=.32;STY[25]=1;STY[26]=2;UP[25]=.25;UP[26]=.12;PL[25]=[118,108,98];
 WC[22]=[150,140,132];WC[23]=[198,190,172];WC[24]=[198,190,172];LIT[22]=LIT[23]=LIT[24]=.97;STY[22]=STY[23]=STY[24]=4;UP[22]=UP[23]=UP[24]=.25;
 initWorld2();
-tap('ACT',doAction);tap('EXI',doExit);addEventListener('keydown',e=>{if(e.repeat)return;if(e.code=='KeyE')doAction();if(e.code=='KeyF')doExit()});
+tap('ACT',doAction);tap('ACT2',()=>doAction(true));tap('EXI',doExit);addEventListener('keydown',e=>{if(e.repeat)return;if(e.code=='KeyE')doAction();if(e.code=='KeyQ')doAction(true);if(e.code=='KeyF')doExit()});
 
 tap('CAM',()=>{if(mode=='foot')return;cam3=!cam3;applyCam();hint(cam3?'Вид от 3 лица':'Вид от 1 лица');setTimeout(()=>hint(''),1500)});addEventListener('keydown',e=>{if(e.code=='KeyV'&&!e.repeat&&mode!='foot'){cam3=!cam3;applyCam()}});
 </script></body></html>
