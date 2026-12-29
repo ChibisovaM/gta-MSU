@@ -34,7 +34,7 @@ html,body{overscroll-behavior:none;margin:0;height:100%;background:#0d1020;overf
 #H{left:auto;right:2.5%;bottom:21.5%;width:12%}
 #L,#R,#B,#D{bottom:5%}#U{bottom:14.5%}#EXI,#ACT{bottom:14.5%}#H{bottom:23.5%}#mm{bottom:15%}#gears{bottom:5%}#note{bottom:32%}
 #ACT{left:52.5%;bottom:14.5%;width:22%;height:8.4%}#EXI{left:25.5%;bottom:14.5%;width:22%;height:8.4%;aspect-ratio:auto;font-size:1.6vh}
-#ACT2{left:52.5%;bottom:23.5%;width:22%;height:8.4%;aspect-ratio:auto;padding:0 .8vh;box-sizing:border-box;text-align:center;line-height:1.15;font-size:1.7vh;white-space:normal;overflow:hidden}
+#ACT2{left:25.5%;bottom:14.5%;width:22%;height:8.4%;aspect-ratio:auto;padding:0 .8vh;box-sizing:border-box;text-align:center;line-height:1.15;font-size:1.7vh;white-space:normal;overflow:hidden}
 </style></head><body>
 <div id="wrap"><canvas id="c" width="180" height="320"></canvas>
 <div id="hud"><div id="by">by @ChibisovaM</div><div id="clock"></div><div id="place"></div>
@@ -425,7 +425,7 @@ function violationStep(dt){violCD-=dt;if(ESC||mode=='foot'||mode=='rover')return
  if(wrongSide){wrongT+=dt;if(wrongT>1.7){wrongT=0;violation(wrongMsg)}}else wrongT=Math.max(0,wrongT-dt*2);
  if(ZB[((py*4)|0)*MW4+((px*4)|0)]){for(const c of CROSSERS){if(c.st=='go'&&Math.hypot(c.x-px,c.y-py)<4.2){violation('Не пропустил пешехода!');break}}}
 }
-const GJX=starX,GJY=starY+22,RUSHC=[],WORKS=[];let rushT=0,dayNo=0,WINIT=0,PASS=null;
+const GJX=starX,GJY=starY+22,RUSHC=[],WORKS=[];let rushT=0,dayNo=0,WINIT=0,PASS=null,BUSHOME=null;
 const GZR=dr.filter(r=>r.k=='r'&&r.P.some(p=>Math.hypot(p[0]-GJX,p[1]-GJY)<50));
 function rushLevel(){const h=clockH(dayQ)%24;return Math.max(sm(7.2,8.4,h)-sm(10,11,h),sm(16.2,17.4,h)-sm(19.5,20.5,h))}
 function rushSpawn(){if(ents.length>1500)return;const pool=(Math.random()<.7&&GZR.length)?GZR:dr;
@@ -471,6 +471,14 @@ function passFx(){const P=PASS;if(!P)return;const yaw=P.yaw,k=.62+.38*dawnS,c=(r
  const sx0=((-yaw*F*.9)%46+46)%46;ctx.fillStyle=c(52,76,140);for(let x=-46+sx0;x<W;x+=46){ctx.fillRect(Math.round(x),sill+8,30,Math.round(H*.12));ctx.fillStyle=c(66,94,168);ctx.fillRect(Math.round(x),sill+8,30,3);ctx.fillStyle=c(52,76,140)}
  ctx.fillStyle=c(230,190,40);ctx.fillRect(0,Math.round(top+H*.04),W,3)}
 function teleportGuard(){if(mode=='pass')passExit(true)}
+function retBusStep(e,dt){e.free=false;
+ if(e.retWait>0){e.retWait-=dt;e.hx=Math.cos(e.ang);e.hy=Math.sin(e.ang);collideCar(e);return}
+ e.retT=(e.retT||0)+dt;e.rt=(e.rt||0)-dt;const H=e.home;
+ if(!e.path||e.rt<=0){e.path=routeTo(e.x,e.y,H.x,H.y);e.pi=0;e.rt=8;e.lat=0}
+ const c=e._c||(e._c={x:e.x,y:e.y,ang:e.ang,v:0,pi:0,lat:0});c.x=e.x;c.y=e.y;c.ang=e.ang;c.v=e.v||0;c.pi=e.pi;c.lat=e.lat||0;
+ followPath(c,e.path,dt,6,e);e.x=c.x;e.y=c.y;e.ang=c.ang;e.v=c.v;e.pi=c.pi;e.lat=c.lat;e.hx=Math.cos(e.ang);e.hy=Math.sin(e.ang);
+ if(Math.hypot(H.x-e.x,H.y-e.y)<3.5||e.retT>150){e.ret=false;e.r=H.r;e.s=H.s;e.dir=H.dir;e.sp=H.sp;e.v=Math.min(e.v,1);e.dg=0;e.angI=0;e.bst=null;e.stop=null;e.lastStop=null;e.home=null;e.path=null;return}
+ collideCar(e)}
 function frontBlock(e,tgt,dt){
  if(e.fbI>0){e.fbI-=dt;return tgt}
  const hx=e.hx,hy=e.hy;let stop=false;
@@ -505,6 +513,7 @@ function step(dt){
  for(const e of ents){
   if(e.t=='scooter'||e.dead)continue;
   if(e.gai){gaiUpdate(e,dt);continue}
+  if(e.ret){retBusStep(e,dt);continue}
   if(e.t=='bird'){birdStep(e,dt);continue}
   if(e.t=='car'&&e.parked&&!e.free){collideCar(e)}else if(e.t=='car'&&e.fixed){collideCar(e)}else if(e.t=='car'&&e.free){moveFree(e,dt);collideCar(e)}else if(e.t=='car'){let tgt=e.sp;const ax=px-e.x,ay=py-e.y,al=ax*e.hx+ay*e.hy,lt=Math.abs(-ax*e.hy+ay*e.hx);const blk=mode!='pass'&&al>0&&al<2&&lt<.55;if(blk)tgt=0;if(blk&&mode!='foot'||blk&&Math.abs(v)<.3){e.hk=(e.hk||0)+dt;if(e.hk>1.1){carHonk(e);e.hk=-4}}else if((e.hk||0)>0)e.hk=0;else if(e.hk<0)e.hk+=dt;
    for(const o of ents){if(o===e||o.t!='car'||o.r!==e.r||o.dir!=e.dir)continue;const ds=(o.s-e.s)*e.dir;if(ds>0&&ds<1.6){tgt=0;break}}
@@ -1143,7 +1152,7 @@ function doAction(alt){const n0=nearestAct();if(!n0)return;const n=(alt===true&&
  if(n.k=='sc'){e.dead=true;setMode('scooter');hint('Самокат: ▲ — ехать');setTimeout(()=>hint(''),1800)}
  else if(n.k=='sjack'){const dir=Math.atan2(e.y-py,e.x-px);a=e.ah!==undefined?e.ah:a;px=e.x;py=e.y;e.sc=false;e.fallT=2.6;e.kx=Math.cos(dir)*1.4;e.ky=Math.sin(dir)*1.4;e.phone=true;setMode('scooter');crimeC++;crimeT=130;crimeCheck();hint('Самокат отнят!');setTimeout(()=>hint(''),1800)}
  else if(n.k=='pass'){passBoard(e)}
- else if(n.k=='park'||n.k=='jack'){if(e.stop&&e.stop.bus===e)e.stop.bus=null;e.dead=true;px=e.x;py=e.y;if(e.ang!==undefined)a=e.ang;carCol=e.col||carCol;carBus=!!e.bus;setMode(e.bus?'bus':'car');
+ else if(n.k=='park'||n.k=='jack'){if(e.stop&&e.stop.bus===e)e.stop.bus=null;BUSHOME=(e.bus&&e.r)?{r:e.r,s:e.s,dir:e.dir,sp:e.sp||1.7,x:e.x,y:e.y}:(e.bus&&e.home?e.home:null);e.dead=true;px=e.x;py=e.y;if(e.ang!==undefined)a=e.ang;carCol=e.col||carCol;carBus=!!e.bus;setMode(e.bus?'bus':'car');
   if(n.k=='jack'){ents.push({t:'ped',x:px+Math.cos(a+1.6)*1.2,y:py+Math.sin(a+1.6)*1.2,h:a+1.6,sp:.9,ph:0,col:[90,110,160],phone:true,fallT:2.4,kx:Math.cos(a+1.6)*1.2,ky:Math.sin(a+1.6)*1.2});crimeC++;crimeT=130;hint('Угон!');setTimeout(()=>hint(''),1800);crimeCheck()}
   else{hint(e.bus?'Автобус: ▲ — ехать':'Машина: ▲ — ехать');setTimeout(()=>hint(''),1800)}}
  else if(n.k=='rid'){if(mode!='foot'&&mode!='scooter')return;e.dead=true;if(mode=='scooter')ents.push({t:'scooter',x:px,y:py,ang:a,col:[250,204,40]});px=e.x;py=e.y;setMode('rover');hint('Ровер: ▲ — ехать (он медленный)');setTimeout(()=>hint(''),2000)}
@@ -1151,7 +1160,7 @@ function doAction(alt){const n0=nearestAct();if(!n0)return;const n=(alt===true&&
 function doExit(){if(mode=='foot')return;if(mode=='pass'){passExit();return}
  if(mode=='rover')ents.push({t:'rov',x:px,y:py,h:a,sp:.9,ph:0});
  else if(mode=='scooter')ents.push({t:'scooter',x:px,y:py,ang:a,col:[250,204,40]});
- else{ents.push({t:'car',parked:true,r:null,x:px,y:py,ang:a,hx:Math.cos(a),hy:Math.sin(a),v:0,dir:1,s:0,sp:0,col:carCol,bus:carBus});px+=Math.cos(a+1.57)*(carBus?1.8:1.2);py+=Math.sin(a+1.57)*(carBus?1.8:1.2);
+ else{{const ne={t:'car',parked:true,r:null,x:px,y:py,ang:a,hx:Math.cos(a),hy:Math.sin(a),v:0,dir:1,s:0,sp:0,col:carCol,bus:carBus};if(carBus&&BUSHOME){ne.parked=false;ne.ret=true;ne.home=BUSHOME;ne.retWait=1.8;ne.sp=BUSHOME.sp;BUSHOME=null;hint('Автобус сам вернётся на маршрут');setTimeout(()=>hint(''),2400)}ents.push(ne)}px+=Math.cos(a+1.57)*(carBus?1.8:1.2);py+=Math.sin(a+1.57)*(carBus?1.8:1.2);
   if(rideRover&&rideRover.ride){rideRover.ride=false;rideRover.fallT=4.5;rideRover.kx=0;rideRover.ky=0;rideRover=null}}
  setMode('foot')}
 function hudUpdate(){
